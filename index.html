@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Job Matcher</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.6; color: #333; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        
+        /* Navigation */
+        .nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); padding: 1rem 0; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 20px rgba(0,0,0,0.1); }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: #4f46e5; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; transition: color 0.3s; }
+        .nav-links a:hover { color: #4f46e5; }
+        
+        /* Hero Section */
+        .hero { text-align: center; padding: 80px 20px; color: white; }
+        .hero h1 { font-size: 3.5rem; font-weight: 800; margin-bottom: 1rem; }
+        .hero p { font-size: 1.3rem; margin-bottom: 2rem; opacity: 0.95; }
+        
+        /* Upload Area */
+        .upload-zone { background: rgba(255,255,255,0.15); backdrop-filter: blur(20px); border: 3px dashed rgba(255,255,255,0.4); border-radius: 24px; padding: 4rem 2rem; max-width: 600px; margin: 0 auto; cursor: pointer; transition: all 0.3s; position: relative; }
+        .upload-zone:hover { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.6); }
+        .upload-zone.dragover { background: rgba(255,255,255,0.3); border-color: #fbbf24; }
+        .upload-icon { font-size: 4rem; color: rgba(255,255,255,0.7); margin-bottom: 1rem; }
+        .upload-text { font-size: 1.2rem; font-weight: 500; margin-bottom: 0.5rem; }
+        .upload-subtext { opacity: 0.8; }
+        .file-input { display: none; }
+        .progress-bar { display: none; width: 100%; height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; margin-top: 2rem; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #10b981, #fbbf24); width: 0%; transition: width 0.3s; }
+        
+        /* Results Section */
+        .results { display: none; padding: 40px 0; }
+        .results-header { text-align: center; color: white; margin-bottom: 3rem; }
+        .results-header h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        
+        .tabs { display: flex; background: rgba(255,255,255,0.1); border-radius: 16px; padding: 4px; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+        .tab-btn { flex: 1; padding: 1rem; background: transparent; border: none; color: rgba(255,255,255,0.8); font-weight: 500; border-radius: 12px; cursor: pointer; transition: all 0.3s; }
+        .tab-btn.active { background: white; color: #4f46e5; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Job Cards */
+        .job-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); }
+        .job-card { background: rgba(255,255,255,0.95); border-radius: 20px; padding: 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.1); transition: transform 0.3s, box-shadow 0.3s; }
+        .job-card:hover { transform: translateY(-5px); box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
+        .match-score { display: inline-block; background: linear-gradient(90deg, #10b981, #fbbf24); color: white; padding: 0.5rem 1rem; border-radius: 50px; font-weight: 600; font-size: 0.9rem; }
+        .job-title { font-size: 1.5rem; font-weight: 700; margin: 1rem 0 0.5rem; color: #1f2937; }
+        .company { color: #6b7280; font-weight: 500; margin-bottom: 1rem; }
+        .matching-skills { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+        .skill-tag { background: #e0e7ff; color: #4f46e5; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.85rem; }
+        .apply-btn { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border: none; padding: 0.75rem 2rem; border-radius: 12px; font-weight: 600; cursor: pointer; width: 100%; transition: transform 0.3s; }
+        .apply-btn:hover { transform: scale(1.02); }
+        
+        /* Skills Gap Table */
+        .skills-table { width: 100%; background: rgba(255,255,255,0.95); border-radius: 16px; overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .skills-table thead { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; }
+        .skills-table th, .skills-table td { padding: 1.25rem; text-align: left; }
+        .skills-table th { font-weight: 600; }
+        .skills-table tbody tr:nth-child(even) { background: rgba(79, 70, 229, 0.05); }
+        .level-badge { padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 500; }
+        .beginner { background: #fef3c7; color: #92400e; }
+        .intermediate { background: #dbeafe; color: #1e40af; }
+        .advanced { background: #dcfce7; color: #166534; }
+        .action-link { color: #4f46e5; text-decoration: none; font-weight: 500; }
+        .action-link:hover { text-decoration: underline; }
+        
+        /* Footer */
+        .footer { background: rgba(0,0,0,0.1); padding: 2rem; text-align: center; color: rgba(255,255,255,0.8); margin-top: 4rem; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .nav-links { display: none; }
+            .tabs { flex-direction: column; }
+            .job-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container nav-content">
+            <div class="logo">ResumeMatch AI</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#results">My Results</a></li>
+                <li><a href="#profile">Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero & Upload Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <h1>Find Your Perfect Job Match</h1>
+            <p>Upload your resume to discover matching jobs and identify skill gaps instantly</p>
+            
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drop your resume here or click to browse</div>
+                <div class="upload-subtext">Supports PDF, DOC, DOCX (Max 5MB)</div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf,.doc,.docx">
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="results">
+        <div class="container">
+            <div class="results-header">
+                <h2>Your Analysis is Ready!</h2>
+                <p>Here are your top job matches and skill development recommendations</p>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="jobs">Job Matches</button>
+                <button class="tab-btn" data-tab="skills">Skill Gaps</button>
+            </div>
+            
+            <!-- Job Matches Tab -->
+            <div id="jobs" class="tab-content active">
+                <div class="job-grid">
+                    <div class="job-card">
+                        <span class="match-score">92% Match</span>
+                        <h3 class="job-title">Senior UI/UX Designer</h3>
+                        <div class="company">TechCorp Innovations</div>
+                        <div class="matching-skills">
+                            <span class="skill-tag">Figma</span>
+                            <span class="skill-tag">React</span>
+                            <span class="skill-tag">User Research</span>
+                        </div>
+                        <button class="apply-btn">Apply Now</button>
+                    </div>
+                    <div class="job-card">
+                        <span class="match-score">87% Match</span>
+                        <h3 class="job-title">Frontend Developer</h3>
+                        <div class="company">FutureWorks</div>
+                        <div class="matching-skills">
+                            <span class="skill-tag">JavaScript</span>
+                            <span class="skill-tag">CSS</span>
+                            <span class="skill-tag">Responsive Design</span>
+                        </div>
+                        <button class="apply-btn">Apply Now</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Skills Gap Tab -->
+            <div id="skills" class="tab-content">
+                <table class="skills-table">
+                    <thead>
+                        <tr>
+                            <th>Skill</th>
+                            <th>Your Level</th>
+                            <th>Required</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Python</td>
+                            <td><span class="level-badge intermediate">Intermediate</span></td>
+                            <td><span class="level-badge advanced">Advanced</span></td>
+                            <td><a href="#" class="action-link">Python Bootcamp</a></td>
+                        </tr>
+                        <tr>
+                            <td>AWS Cloud</td>
+                            <td><span class="level-badge beginner">Beginner</span></td>
+                            <td><span class="level-badge intermediate">Intermediate</span></td>
+                            <td><a href="#" class="action-link">AWS Cert Prep</a></td>
+                        </tr>
+                        <tr>
+                            <td>UI/UX Design</td>
+                            <td><span class="level-badge beginner">None</span></td>
+                            <td><span class="level-badge advanced">Proficient</span></td>
+                            <td><a href="#" class="action-link">Figma Course</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 ResumeMatch AI. All rights reserved. | <a href="#" style="color: #fbbf24;">Privacy Policy</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Upload functionality
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = uploadZone.querySelector('.progress-bar');
+        const progressFill = uploadZone.querySelector('.progress-fill');
+        const resultsSection = document.getElementById('results');
+
+        // Click to upload
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) handleFile(files[0]);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.type.match(/pdf|msword|document/)) {
+                alert('Please upload PDF, DOC, or DOCX files only.');
+                return;
+            }
+            
+            // Simulate upload progress
+            progressBar.style.display = 'block';
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(showResults, 800);
+                }
+            }, 200);
+        }
+
+        function showResults() {
+            uploadZone.style.display = 'none';
+            progressBar.style.display = 'none';
+            resultsSection.style.display = 'block';
+            document.querySelector('.hero').style.paddingBottom = '2rem';
+            window.scrollTo({ top: resultsSection.offsetTop - 100, behavior: 'smooth' });
+        }
+
+        // Tab functionality
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Apply button handlers
+        document.querySelectorAll('.apply-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.textContent = 'Redirecting...';
+                setTimeout(() => {
+                    alert('Redirecting to job application... (Demo)');
+                    btn.textContent = 'Apply Now';
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>

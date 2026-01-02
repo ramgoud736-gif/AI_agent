@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Job Matcher - AI Powered Career Platform</title>
+    
+    <!-- Google Fonts (Google Technology #1) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Google Material Icons (Google Technology #2) -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Google+Sans:wght@300;400;500;600;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Google Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6; 
+            color: #333; 
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Google Material Design Theme Colors */
+        :root {
+            --md-primary: #6200EE;
+            --md-primary-variant: #3700B3;
+            --md-secondary: #03DAC6;
+            --md-background: #121212;
+            --md-surface: #1E1E1E;
+            --md-on-primary: #FFFFFF;
+            --md-on-secondary: #000000;
+            --md-on-surface: #FFFFFF;
+        }
+
+        /* Animated Background Canvas */
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            opacity: 0.25;
+        }
+
+        /* Technology Pattern Backgrounds */
+        .tech-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.06;
+            pointer-events: none;
+        }
+
+        .circuit-bg {
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(98, 0, 238, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(3, 218, 198, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 235, 59, 0.4) 0%, transparent 50%);
+            animation: circuitFlow 20s ease-in-out infinite;
+        }
+
+        @keyframes circuitFlow {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(180deg); }
+        }
+
+        /* Floating Tech Icons */
+        .floating-icons {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .icon-float {
+            position: absolute;
+            font-size: 2.5rem;
+            opacity: 0.12;
+            animation: float 25s infinite linear;
+            filter: drop-shadow(0 0 10px var(--md-primary));
+        }
+
+        .icon1 { top: 20%; left: -10%; animation-delay: 0s; }
+        .icon2 { top: 60%; left: -15%; animation-delay: 6s; font-size: 2rem; }
+        .icon3 { top: 80%; right: -10%; animation-delay: 12s; }
+        .icon4 { top: 30%; right: -12%; animation-delay: 18s; font-size: 2.2rem; }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.12; }
+            90% { opacity: 0.12; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main gradient overlay with Google colors */
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--md-primary) 0%, #BB86FC 25%, var(--md-secondary) 50%, #018786 75%, #FFEB3B 100%);
+            z-index: -1;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+        
+        /* Navigation - Material Design Style */
+        .nav { 
+            background: rgba(255,255,255,0.98); 
+            backdrop-filter: blur(25px); 
+            padding: 1.25rem 0; 
+            position: sticky; 
+            top: 0; 
+            z-index: 100; 
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border-bottom: 1px solid rgba(98, 0, 238, 0.2);
+        }
+        .nav-content { display: flex; justify-content: space-between; align-items: center; }
+        .logo { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            background: linear-gradient(135deg, var(--md-primary), #BB86FC);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .logo .material-icons { font-size: 2.2rem; color: var(--md-primary); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { 
+            text-decoration: none; 
+            color: #64748b; 
+            font-weight: 500; 
+            font-size: 1.1rem;
+            transition: all 0.3s; 
+            position: relative;
+            padding: 0.5rem 0;
+        }
+        .nav-links a:hover { color: var(--md-primary); transform: translateY(-2px); }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: 0;
+            left: 50%;
+            background: linear-gradient(135deg, var(--md-primary), var(--md-secondary));
+            transition: all 0.3s;
+            border-radius: 2px;
+        }
+        .nav-links a:hover::after { width: 100%; left: 0; }
+        
+        /* Hero Section with Google Material Design */
+        .hero { 
+            text-align: center; 
+            padding: 140px 20px 100px; 
+            color: white; 
+            position: relative;
+        }
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(15px);
+            padding: 0.75rem 2rem;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.3);
+            animation: pulse 2s infinite;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 4px 20px rgba(0,0,0,0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+        }
+        .hero h1 { 
+            font-size: 4.5rem; 
+            font-weight: 700; 
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, white 0%, rgba(255,255,255,0.9) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(255,255,255,0.6);
+            line-height: 1.2;
+        }
+        .hero p { 
+            font-size: 1.5rem; 
+            margin-bottom: 4rem; 
+            opacity: 0.95;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            font-weight: 400;
+        }
+        
+        /* Material Design Upload Card */
+        .upload-zone { 
+            background: rgba(255,255,255,0.18); 
+            backdrop-filter: blur(35px); 
+            border: 2px dashed rgba(255,255,255,0.5); 
+            border-radius: 28px; 
+            padding: 5rem 3rem; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            cursor: pointer; 
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--md-primary), var(--md-secondary), #FF6D00, #FFEB3B);
+            border-radius: 30px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s;
+        }
+        .upload-zone:hover::before { opacity: 1; }
+        .upload-zone:hover { 
+            background: rgba(255,255,255,0.28); 
+            border-color: var(--md-secondary);
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 35px 90px rgba(0,0,0,0.35);
+        }
+        .upload-zone.dragover { 
+            background: rgba(255,255,255,0.4); 
+            border-color: var(--md-secondary);
+            transform: scale(1.05);
+            box-shadow: 0 40px 100px rgba(3, 218, 198, 0.3);
+        }
+        .upload-icon { 
+            font-size: 6rem; 
+            background: rgba(255,255,255,0.2);
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+        .upload-zone:hover .upload-icon {
+            transform: rotate(360deg) scale(1.1);
+            background: rgba(255,255,255,0.3);
+        }
+        .upload-text { 
+            font-size: 1.6rem; 
+            font-weight: 600; 
+            margin-bottom: 1rem; 
+            color: white;
+        }
+        .upload-subtext { 
+            opacity: 0.9;
+            font-size: 1.2rem;
+            color: rgba(255,255,255,0.95);
+        }
+        .file-input { display: none; }
+        .progress-bar { 
+            display: none; 
+            width: 100%; 
+            height: 12px; 
+            background: rgba(255,255,255,0.35); 
+            border-radius: 12px; 
+            margin-top: 3rem; 
+            overflow: hidden;
+            box-shadow: 0 0 25px rgba(255,255,255,0.4);
+        }
+        .progress-fill { 
+            height: 100%; 
+            background: linear-gradient(90deg, var(--md-primary), var(--md-secondary), #FFEB3B);
+            width: 0%; 
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+            animation: shimmer 1.8s infinite;
+        }
+        
+        /* Results Section */
+        .results { display: none; padding: 80px 0; }
+        .results-header { 
+            text-align: center; 
+            color: white; 
+            margin-bottom: 5rem; 
+        }
+        .results-header h2 { 
+            font-size: 3.5rem; 
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, white 0%, rgba(255,255,255,0.9) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        /* Material Design Tabs */
+        .tabs { 
+            display: flex; 
+            background: rgba(255,255,255,0.18); 
+            backdrop-filter: blur(25px);
+            border-radius: 24px; 
+            padding: 8px; 
+            margin-bottom: 4rem; 
+            max-width: 800px; 
+            margin-left: auto; 
+            margin-right: auto;
+            box-shadow: 0 12px 50px rgba(0,0,0,0.25);
+            gap: 8px;
+        }
+        .tab-btn { 
+            flex: 1; 
+            padding: 1.5rem 2rem; 
+            background: transparent; 
+            border: none; 
+            color: rgba(255,255,255,0.95); 
+            font-weight: 600; 
+            font-size: 1.1rem;
+            border-radius: 20px; 
+            cursor: pointer; 
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .tab-btn .material-icons { font-size: 1.5rem; }
+        .tab-btn.active { 
+            background: rgba(255,255,255,0.98); 
+            color: var(--md-primary); 
+            transform: translateY(-4px);
+            box-shadow: 0 15px 40px rgba(98, 0, 238, 0.4);
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        /* Material Design Cards */
+        .job-grid { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+        .job-card { 
+            background: rgba(255,255,255,0.98); 
+            backdrop-filter: blur(25px);
+            border-radius: 28px; 
+            padding: 3rem; 
+            box-shadow: 0 25px 70px rgba(0,0,0,0.2);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255,255,255,0.25);
+            position: relative;
+            overflow: hidden;
+        }
+        .job-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, var(--md-primary), var(--md-secondary), #FFEB3B);
+        }
+        .job-card:hover { 
+            transform: translateY(-20px) scale(1.03); 
+            box-shadow: 0 40px 100px rgba(0,0,0,0.35);
+        }
+        .match-score { 
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: linear-gradient(135deg, var(--md-primary), #BB86FC); 
+            color: white; 
+            padding: 0.75rem 2rem; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            font-size: 1rem;
+            box-shadow: 0 8px 30px rgba(98, 0, 238, 0.4);
+            margin-bottom: 1.5rem;
+        }
+        .job-title { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            margin: 1.5rem 0 1rem; 
+            color: #1a1a1a;
+            line-height: 1.3;
+        }
+        .company { 
+            color: #666; 
+            font-weight: 600; 
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .matching-skills { 
+            display: flex; 
+            gap: 1rem; 
+            flex-wrap: wrap; 
+            margin-bottom: 2.5rem; 
+        }
+        .skill-tag { 
+            background: linear-gradient(135deg, #E8F5E8, #C8E6C9); 
+            color: var(--md-primary); 
+            padding: 0.6rem 1.5rem; 
+            border-radius: 25px; 
+            font-size: 0.95rem; 
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(98, 0, 238, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .apply-btn { 
+            background: linear-gradient(135deg, var(--md-primary), var(--md-primary-variant), #7C4DFF); 
+            color: white; 
+            border: none; 
+            padding: 1.25rem 3rem; 
+            border-radius: 20px; 
+            font-weight: 700; 
+            cursor: pointer; 
+            width: 100%; 
+            font-size: 1.2rem;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 12px 35px rgba(98, 0, 238, 0.4);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        .apply-btn:hover { 
+            transform: translateY(-6px) scale(1.05); 
+            box-shadow: 0 25px 50px rgba(98, 0, 238, 0.6);
+        }
+        
+        /* Material Design Table */
+        .skills-table { 
+            width: 100%; 
+            background: rgba(255,255,255,0.98); 
+            backdrop-filter: blur(25px);
+            border-radius: 24px; 
+            overflow: hidden; 
+            box-shadow: 0 25px 70px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-collapse: collapse;
+        }
+        .skills-table thead { 
+            background: linear-gradient(135deg, var(--md-primary), var(--md-primary-variant)); 
+            color: white; 
+        }
+        .skills-table th, .skills-table td { 
+            padding: 2rem 1.5rem; 
+            text-align: left; 
+        }
+        .skills-table th { 
+            font-weight: 600; 
+            font-size: 1.15rem;
+            letter-spacing: 0.5px;
+        }
+        .skills-table tbody tr { 
+            transition: all 0.4s;
+            border-bottom: 1px solid rgba(0,0,0,0.08);
+        }
+        .skills-table tbody tr:hover { 
+            background: rgba(98, 0, 238, 0.08);
+            transform: scale(1.02);
+        }
+        .level-badge { 
+            padding: 0.75rem 1.5rem; 
+            border-radius: 25px; 
+            font-size: 1rem; 
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .beginner { background: linear-gradient(135deg, #FFF3E0, #FFE0B2); color: #E65100; }
+        .intermediate { background: linear-gradient(135deg, #E3F2FD, #BBDEFB); color: var(--md-primary); }
+        .advanced { background: linear-gradient(135deg, #E8F5E8, #C8E6C9); color: #2E7D32; }
+        .none { background: linear-gradient(135deg, #FFEBEE, #FFCDD2); color: #C62828; }
+        .action-link { 
+            color: var(--md-primary); 
+            text-decoration: none; 
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            background: rgba(98, 0, 238, 0.12);
+            transition: all 0.4s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 2px solid transparent;
+        }
+        .action-link:hover { 
+            background: rgba(98, 0, 238, 0.25);
+            transform: translateX(8px);
+            border-color: rgba(98, 0, 238, 0.3);
+        }
+        
+        /* Footer */
+        .footer { 
+            background: rgba(0,0,0,0.25); 
+            backdrop-filter: blur(25px);
+            padding: 4rem 0; 
+            text-align: center; 
+            color: rgba(255,255,255,0.95); 
+            margin-top: 8rem;
+            border-top: 1px solid rgba(255,255,255,0.15);
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 3.2rem; }
+            .hero p { font-size: 1.3rem; }
+            .nav-links { display: none; }
+            .tabs { flex-direction: column; }
+            .job-grid { grid-template-columns: 1fr; }
+            .upload-zone { padding: 4rem 2rem; margin: 0 15px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Canvas Background -->
+    <canvas id="bgCanvas"></canvas>
+    <div class="bg-overlay"></div>
+    <div class="tech-bg circuit-bg"></div>
+
+    <!-- Floating Google Material Icons -->
+    <div class="floating-icons">
+        <span class="icon-float icon1 material-icons">code</span>
+        <span class="icon-float icon2 material-icons">psychology</span>
+        <span class="icon-float icon3 material-icons">rocket_launch</span>
+        <span class="icon-float icon4 material-icons">bolt</span>
+        <span class="icon-float icon1" style="animation-delay: 3s;">bar_chart</span>
+        <span class="icon-float icon2" style="animation-delay: 9s;">school</span>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav">
+        <div class="container nav-content">
+            <div class="logo">
+                <span class="material-icons">work_outline</span>
+                ResumeMatch AI
+            </div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#results">Results</a></li>
+                <li><a href="#profile">Profile</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                <span class="material-icons">auto_awesome</span>
+                Powered by Google Material Design & AI
+            </div>
+            <h1>Find Your Dream Job<br>with AI Precision</h1>
+            <p>Upload your resume for instant job matching, comprehensive skill gap analysis, and personalized career growth recommendations</p>
+            
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-icon">
+                    <span class="material-icons">upload_file</span>
+                </div>
+                <div class="upload-text">Drop your resume here or click to browse</div>
+                <div class="upload-subtext">AI analyzes PDF, DOC, DOCX • Max 5MB • Instant results powered by advanced ML</div>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept=".pdf,.doc,.docx">
+            </div>
+        </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="results">
+        <div class="container">
+            <div class="results-header">
+                <h2><span class="material-icons" style="vertical-align: middle;">celebration</span> Analysis Complete!</h2>
+                <p>Discover your top job matches and personalized skill development roadmap</p>
+            </div>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="jobs">
+                    <span class="material-icons">work</span>
+                    Job Matches
+                </button>
+                <button class="tab-btn" data-tab="skills">
+                    <span class="material-icons">analytics</span>
+                    Skill Gaps
+                </button>
+            </div>
+            
+            <!-- Job Matches -->
+            <div id="jobs" class="tab-content active">
+                <div class="job-grid">
+                    <div class="job-card">
+                        <div class="match-score">
+                            <span class="material-icons">verified</span>
+                            92% Match
+                        </div>
+                        <h3 class="job-title">Senior UI/UX Designer</h3>
+                        <div class="company">
+                            <span class="material-icons">business</span>
+                            TechCorp Innovations
+                        </div>
+                        <div class="matching-skills">
+                            <span class="skill-tag"><span class="material-icons">design_services</span>Figma</span>
+                            <span class="skill-tag"><span class="material-icons">code</span>React</span>
+                            <span class="skill-tag">User Research</span>
+                            <span class="skill-tag">Prototyping</span>
+                        </div>
+                        <button class="apply-btn">
+                            <span class="material-icons">rocket_launch</span>
+                            Apply Now
+                        </button>
+                    </div>
+                    <div class="job-card">
+                        <div class="match-score">
+                            <span class="material-icons">thumb_up</span>
+                            87% Match
+                        </div>
+                        <h3 class="job-title">Frontend Developer</h3>
+                        <div class="company">
+                            <span class="material-icons">business</span>
+                            FutureWorks
+                        </div>
+                        <div class="matching-skills">
+                            <span class="skill-tag"><span class="material-icons">code</span>JavaScript</span>
+                            <span class="skill-tag">TypeScript</span>
+                            <span class="skill-tag">Tailwind CSS</span>
+                            <span class="skill-tag">Next.js</span>
+                        </div>
+                        <button class="apply-btn">
+                            <span class="material-icons">rocket_launch</span>
+                            Apply Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Skills Gap -->
+            <div id="skills" class="tab-content">
+                <table class="skills-table">
+                    <thead>
+                        <tr>
+                            <th><span class="material-icons">category</span>Skill</th>
+                            <th><span class="material-icons">person</span>Your Level</th>
+                            <th><span class="material-icons">trending_up</span>Required</th>
+                            <th><span class="material-icons">lightbulb</span>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Python Programming</td>
+                            <td><span class="level-badge intermediate"><span class="material-icons">trending_up</span>Intermediate</span></td>
+                            <td><span class="level-badge advanced"><span class="material-icons">verified</span>Advanced</span></td>
+                            <td><a href="#" class="action-link"><span class="material-icons">school</span>Python Bootcamp</a></td>
+                        </tr>
+                        <tr>
+                            <td>AWS Cloud</td>
+                            <td><span class="level-badge beginner"><span class="material-icons">keyboard_arrow_down</span>Beginner</span></td>
+                            <td><span class="level-badge intermediate"><span class="material-icons">trending_up</span>Intermediate</span></td>
+                            <td><a href="#" class="action-link"><span class="material-icons">cloud</span>AWS Certification</a></td>
+                        </tr>
+                        <tr>
+                            <td>UI/UX Design</td>
+                            <td><span class="level-badge none"><span class="material-icons">block</span>None</span></td>
+                            <td><span class="level-badge advanced"><span class="material-icons">verified</span>Proficient</span></td>
+                            <td><a href="#" class="action-link"><span class="material-icons">palette</span>Figma Masterclass</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>© 2025 ResumeMatch AI • Built with <span class="material-icons" style="font-size: 1.2rem; vertical-align: middle;">favorite</span> using Google Technologies</p>
+            <p><a href="#" style="color: var(--md-secondary);">Privacy Policy</a> | <a href="#" style="color: var(--md-secondary);">Terms</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Google Material Design Canvas Animation
+        const canvas = document.getElementById('bgCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        
+        const particlesArray = [];
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 4 + 1;
+                this.speedX = Math.random() * 0.6 - 0.3;
+                this.speedY = Math.random() * 0.6 - 0.3;
+                this.hue = Math.random() * 60 + 240; // Google blues
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width || this.x < 0) this.speedX *= -1;
+                if (this.y > canvas.height || this.y < 0) this.speedY *= -1;
+            }
+            draw() {
+                ctx.fillStyle = `hsla(${this.hue}, 70%, 60%, 0.9)`;
+                ctx.shadowColor = `hsla(${this.hue}, 70%, 60%, 0.6)`;
+                ctx.shadowBlur = 10;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            for (let i = 0; i < 120; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        
+        function animateCanvas() {
+            ctx.fillStyle = 'rgba(18, 18, 18, 0.1)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            particlesArray.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+            requestAnimationFrame(animateCanvas);
+        }
+        initParticles();
+        animateCanvas();
+
+        // Upload functionality (same as before with enhanced feedback)
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = uploadZone.querySelector('.progress-bar');
+        const progressFill = uploadZone.querySelector('.progress-fill');
+        const resultsSection = document.getElementById('results');
+        const heroSection = document.querySelector('.hero');
+
+        // Event listeners
+        uploadZone.addEventListener('click', () => fileInput.click());
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+
+        function handleFile(file) {
+            if (!file.type.match(/pdf|msword|document/)) {
+                alert('Supported formats: PDF, DOC, DOCX only.');
+                return;
+            }
+            
+            progressBar.style.display = 'block';
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15 + 8;
+                if (progress > 100) progress = 100;
+                progressFill.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(showResults, 1500);
+                }
+            }, 120);
+        }
+
+        function showResults() {
+            heroSection.style.transform = 'scale(0.95)';
+            heroSection.style.opacity = '0';
+            setTimeout(() => {
+                uploadZone.style.display = 'none';
+                progressBar.style.display = 'none';
+                heroSection.style.display = 'none';
+                resultsSection.style.display = 'block';
+                document.body.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 600);
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.tab;
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Apply buttons with Material Design ripple effect simulation
+        document.querySelectorAll('.apply-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const originalText = this.innerHTML;
+                this.innerHTML = '<span class="material-icons">hourglass_empty</span>Redirecting...';
+                this.style.transform = 'scale(0.98)';
+                
+                setTimeout(() => {
+                    alert('🎯 Application redirected!\n\nProduction version connects to real job boards via Google Cloud APIs');
+                    this.innerHTML = originalText;
+                    this.style.transform = '';
+                }, 2200);
+            });
+        });
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+    </script>
+</body>
+</html>
